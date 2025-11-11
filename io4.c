@@ -74,7 +74,10 @@ int criarPty(int *masterFd, pid_t *childPid) {
         putenv("TERM=xterm-256color");
         putenv("PS1=[CLIENTE] \\u@\\h:\\w\\$ ");
 
-        execlp("bash", "bash", "--norc", "--noprofile", "-i", NULL);
+        execlp("bash", "bash", "-c", "stty -echo -echonl; "
+                                    "export PS1='[CLIENTE] \\u@\\h:\\w\\$ '; "
+                                    "exec bash --norc --noprofile -i",
+        NULL);
         _exit(1);
     }
 
@@ -137,7 +140,6 @@ void clientMode(int serialFd) {
     tcsetattr(STDIN_FILENO, TCSANOW, &raw);
 
     printf("\033[1;36m Shell Remoto via Serial \033[0m\n");
-    printf("exit ou Ctrl+D para sair.\n\n");
 
     char buf[MAX_BUF];
     fd_set set;
